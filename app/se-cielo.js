@@ -1,5 +1,5 @@
 // Il cielo stellato dietro gli esagoni: stelle di tanti colori e grandezze, la Via Lattea, nebulose,
-// galassie lontane, un paio di pianeti e un piccolo sistema solare. Disegnato una volta su una
+// galassie lontane, un pianeta e un piccolo sistema solare. Disegnato una volta su una
 // tela (sempre uguale: i numeri a caso partono dallo stesso seme), che serve anche al buco nero
 // come sfondo da piegare.
 (function () {
@@ -60,20 +60,8 @@
     c.restore();
   }
 
-  // Pianeta illuminato da un lato, con un anello se serve
-  function pianeta(c, x, y, r, chiaro, scuro, anello) {
-    if (anello) {
-      c.save();
-      c.translate(x, y);
-      c.rotate(-0.35);
-      c.scale(1, 0.28);
-      c.strokeStyle = "rgba(220,200,170,0.35)";
-      c.lineWidth = r * 0.35;
-      c.beginPath();
-      c.arc(0, 0, r * 1.9, Math.PI, Math.PI * 2);
-      c.stroke();
-      c.restore();
-    }
+  // Pianeta illuminato da un lato
+  function pianeta(c, x, y, r, chiaro, scuro) {
     const g = c.createRadialGradient(x - r * 0.45, y - r * 0.45, r * 0.1, x, y, r * 1.05);
     g.addColorStop(0, chiaro);
     g.addColorStop(0.65, scuro);
@@ -83,18 +71,6 @@
     c.arc(x, y, r, 0, Math.PI * 2);
     c.fill();
     bagliore(c, x, y, r * 1.6, "160,170,255", 0.08);
-    if (anello) {
-      c.save();
-      c.translate(x, y);
-      c.rotate(-0.35);
-      c.scale(1, 0.28);
-      c.strokeStyle = "rgba(230,210,180,0.45)";
-      c.lineWidth = r * 0.35;
-      c.beginPath();
-      c.arc(0, 0, r * 1.9, 0, Math.PI);
-      c.stroke();
-      c.restore();
-    }
   }
 
   // Un sistema solare lontano: una stella gialla, le orbite appena visibili e i pianetini
@@ -193,9 +169,8 @@
       }
     }
 
-    // Pianeti e un sistema solare
-    pianeta(c, w * 0.82, h * 0.16, Math.min(w, h) * 0.045, "#d9b98a", "#6b4a2e", true);
-    pianeta(c, w * 0.13, h * 0.9, Math.min(w, h) * 0.028, "#9fd3e6", "#24506a", false);
+    // Un pianeta e un sistema solare
+    pianeta(c, w * 0.13, h * 0.9, Math.min(w, h) * 0.028, "#9fd3e6", "#24506a");
     sistema(c, w * 0.76, h * 0.86, a);
   }
 
