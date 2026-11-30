@@ -155,6 +155,7 @@
 
     return {
       el: svg,
+      lati: () => lati.map(([a, b]) => [a, b]),
       codice: () => codice(lati),
       pieno: () => lati.length > 0,
       svuota: () => {
@@ -235,6 +236,126 @@
     };
   }
 
+  // --- La "fotografia" della schermata, per il buco nero che la piega ---
+
+  const colore = (nome) => getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+
+  function capsula(ctx, x, y, w, hh, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + hh, r);
+    ctx.arcTo(x + w, y + hh, x, y + hh, r);
+    ctx.arcTo(x, y + hh, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // Ridisegna cielo, esagoni (con i tratti fatti) e leva com'è adesso sullo schermo
+  function dipingiSchermata(ctx, cielo, esagoni, leva) {
+    const viola = colore("--viola");
+    ctx.drawImage(cielo, 0, 0, cielo.clientWidth, cielo.clientHeight);
+    for (const e of esagoni) {
+      const r = e.el.getBoundingClientRect();
+      const k = r.width / 250; // viewBox largo 250
+      const p = ([x, y]) => [r.left + (x + 125) * k, r.top + (y + 112) * k];
+      capsula(ctx, r.left, r.top, r.width, r.height, 14);
+      ctx.fillStyle = colore("--pannello-vetro");
+      ctx.fill();
+      ctx.strokeStyle = colore("--bordo");
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.setLineDash([6 * k, 8 * k]);
+      ctx.strokeStyle = colore("--bordo-forte");
+      ctx.lineWidth = 2 * k;
+      ctx.beginPath();
+      VERTICI.forEach((v, i) => (i ? ctx.lineTo(...p(v)) : ctx.moveTo(...p(v))));
+      ctx.closePath();
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.lineCap = "round";
+      const lati = e.lati();
+      for (const [largh, alfa] of [[20, 0.35], [4, 1]]) {
+        ctx.strokeStyle = viola;
+        ctx.globalAlpha = alfa;
+        ctx.lineWidth = largh * k;
+        for (const [a, b] of lati) {
+          ctx.beginPath();
+          ctx.moveTo(...p(VERTICI[a]));
+          ctx.lineTo(...p(VERTICI[b]));
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+      const accesi = new Set(lati.flat());
+      VERTICI.forEach((v, i) => {
+        const [cx, cy] = p(v);
+        ctx.beginPath();
+        for (let j = 0; j < 6; j++) {
+          const x = cx + 12 * k * Math.cos((Math.PI / 3) * j);
+          const y = cy + 12 * k * Math.sin((Math.PI / 3) * j);
+          j ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = accesi.has(i) ? viola : colore("--sfondo");
+        ctx.fill();
+        ctx.strokeStyle = viola;
+        ctx.lineWidth = 3 * k;
+        ctx.stroke();
+      });
+    }
+    // La leva: binario di vetro (il cielo dietro sfocato, come fa il vetro vero), viola fin dove
+    // è salito il tondino, tondino di vetro
+    const b = leva.el.getBoundingClientRect();
+    ctx.save();
+    capsula(ctx, b.left, b.top, b.width, b.height, b.width / 2);
+    ctx.clip();
+    ctx.filter = "blur(18px)";
+    ctx.drawImage(cielo, 0, 0, cielo.clientWidth, cielo.clientHeight);
+    ctx.restore();
+    ctx.filter = "none";
+    capsula(ctx, b.left, b.top, b.width, b.height, b.width / 2);
+    const vetro = ctx.createLinearGradient(0, b.top, 0, b.bottom);
+    vetro.addColorStop(0, colore("--vetro-chiaro"));
+    vetro.addColorStop(1, colore("--vetro"));
+    ctx.fillStyle = vetro;
+    ctx.fill();
+    ctx.strokeStyle = colore("--vetro-bordo");
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    const pieno = leva.el.querySelector(".riempimento-leva").getBoundingClientRect();
+    if (pieno.height > 0) {
+      capsula(ctx, pieno.left, pieno.top, pieno.width, pieno.height, pieno.width / 2);
+      const g = ctx.createLinearGradient(0, pieno.bottom, 0, pieno.top);
+      g.addColorStop(0, colore("--viola-vetro"));
+      g.addColorStop(1, "rgba(169, 139, 255, 0.08)");
+      ctx.fillStyle = g;
+      ctx.fill();
+    }
+    const t = leva.el.querySelector(".pomello").getBoundingClientRect();
+    const cx = t.left + t.width / 2;
+    const cy = t.top + t.height / 2;
+    const rr = t.width / 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+    // Sotto il vetro del tondino il viola si schiarisce (nella pagina lo fa il filtro del vetro)
+    ctx.fillStyle = colore("--viola-vetro");
+    ctx.fill();
+    const corpo = ctx.createRadialGradient(cx, cy, 0, cx, cy, rr);
+    corpo.addColorStop(0, colore("--vetro-viola-centro"));
+    corpo.addColorStop(0.72, colore("--vetro-viola-bordo-dentro"));
+    corpo.addColorStop(1, colore("--vetro-viola-orlo"));
+    ctx.fillStyle = corpo;
+    ctx.fill();
+    const luce = ctx.createRadialGradient(cx - rr * 0.24, cy - rr * 0.56, 0, cx - rr * 0.24, cy - rr * 0.56, rr * 0.5);
+    luce.addColorStop(0, colore("--vetro-riflesso"));
+    luce.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = luce;
+    ctx.fill();
+    ctx.strokeStyle = colore("--vetro-viola-bordo");
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
   // Mostra la schermata e risolve quando le coordinate sono giuste (subito, se già inserite
   // in questa apertura dell'app). Nessuna scritta e nessun segno di giusto o sbagliato: con le
   // coordinate giuste si entra, con quelle sbagliate la leva ricade e basta (i tratti restano,
@@ -255,7 +376,13 @@
           ricorda();
           // Si apre il buco nero e ci si entra (app/se-buconero.js); a schermo bianco, sotto, la wiki
           setTimeout(async () => {
-            await window.SE.buconero.attraversa();
+            // Il buco si apre al centro dell'esagono di mezzo e piega la schermata attorno a sé
+            const mezzo = esagoni[1].el.getBoundingClientRect();
+            await window.SE.buconero.attraversa({
+              dipingi: (ctx) => dipingiSchermata(ctx, cielo, esagoni, comando),
+              centro: { x: mezzo.left + mezzo.width / 2, y: mezzo.top + mezzo.height / 2 },
+            });
+            window.removeEventListener("resize", ridisegnaCielo);
             schermo.remove();
             document.body.classList.remove("bloccato");
             fatto();
@@ -269,13 +396,19 @@
         }
       };
       const comando = leva(parti);
+      // Il cielo stellato dietro (app/se-cielo.js)
+      const cielo = h("canvas", { class: "cielo-stellato", "aria-hidden": "true" });
+      const ridisegnaCielo = () => window.SE.cielo.disegna(cielo);
       const schermo = h(
         "div",
         { class: "coordinate", role: "dialog", "aria-modal": "true", "aria-label": "Selvaggi Esterni" },
+        cielo,
         h("div", { class: "riquadro-coordinate" }, h("div", { class: "esagoni" }, esagoni.map((x) => x.el)), comando.el),
       );
       document.body.classList.add("bloccato");
       document.body.append(schermo);
+      ridisegnaCielo();
+      window.addEventListener("resize", ridisegnaCielo);
       comando.giu();
     });
   }
