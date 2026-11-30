@@ -253,14 +253,13 @@
         const tutte = esagoni.map((x) => x.codice()).join("|");
         if (giuste(tutte)) {
           ricorda();
-          setTimeout(() => {
-            schermo.classList.add("via");
-            setTimeout(() => {
-              schermo.remove();
-              document.body.classList.remove("bloccato");
-              fatto();
-            }, 450);
-          }, 600);
+          // Si apre il buco nero e ci si entra (app/se-buconero.js); a schermo bianco, sotto, la wiki
+          setTimeout(async () => {
+            await window.SE.buconero.attraversa();
+            schermo.remove();
+            document.body.classList.remove("bloccato");
+            fatto();
+          }, 350);
         } else {
           setTimeout(() => {
             comando.giu();

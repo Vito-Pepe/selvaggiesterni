@@ -76,9 +76,12 @@
     const e = await caricati;
     if (e) {
       main.replaceChildren(h("div", { class: "vuoto" }, h("p", null, `Il Pi non risponde: ${e.message}`), h("button", { class: "pulsante", type: "button", onclick: avvia }, "Riprova")));
+      window.SE.buconero.schiarisci();
       return;
     }
     mostra();
+    // Dopo il buco nero: dal bianco compare la wiki
+    window.SE.buconero.schiarisci();
     pallino();
   }
 
