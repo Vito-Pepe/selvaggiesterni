@@ -67,9 +67,14 @@
     const main = document.querySelector("main");
     testata();
     main.replaceChildren(h("div", { class: "caricamento" }, "Caricamento…"));
-    try {
-      await carica();
-    } catch (e) {
+    // Mentre si inseriscono le coordinate, i dati arrivano dal Pi
+    const caricati = carica().then(
+      () => null,
+      (e) => e,
+    );
+    await window.SE.coordinate.chiedi();
+    const e = await caricati;
+    if (e) {
       main.replaceChildren(h("div", { class: "vuoto" }, h("p", null, `Il Pi non risponde: ${e.message}`), h("button", { class: "pulsante", type: "button", onclick: avvia }, "Riprova")));
       return;
     }

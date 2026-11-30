@@ -283,3 +283,47 @@ details summary { cursor: pointer; }
 .messaggi { position: fixed; left: 50%; bottom: calc(16px + var(--barra-sotto)); transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: 8px; width: min(92vw, 420px); }
 .messaggio { background: var(--pannello2); border: 1px solid var(--bordo-forte); border-radius: var(--raggio); padding: 10px 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
 .messaggio.errore { border-color: var(--rosso); color: var(--testo); }
+
+/* --- Coordinate per entrare (app/se-coordinate.js) --- */
+body.bloccato { overflow: hidden; }
+.coordinate {
+  position: fixed; inset: 0; z-index: 100; overflow-y: auto;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(24px, env(safe-area-inset-top, 0px)) 16px max(24px, env(safe-area-inset-bottom, 0px));
+  background: var(--sfondo) radial-gradient(900px 500px at 50% 0%, rgba(169, 139, 255, 0.16), transparent 70%) no-repeat;
+  transition: opacity 0.45s ease;
+}
+.coordinate.via { opacity: 0; }
+.riquadro-coordinate { width: 100%; max-width: 760px; text-align: center; }
+.riquadro-coordinate h1 { font-size: 1.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--viola); margin: 0 0 10px; }
+.riquadro-coordinate .spiegazione { color: var(--tenue); margin: 0 auto 22px; max-width: 480px; }
+.esagoni { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.esagono { width: 100%; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; background: var(--pannello); border: 1px solid var(--bordo); border-radius: 14px; }
+.esagono .guida { fill: none; stroke: var(--bordo-forte); stroke-width: 2; stroke-dasharray: 6 8; }
+.esagono .banda { stroke: var(--viola); stroke-opacity: 0.35; stroke-width: 20; stroke-linecap: round; }
+.esagono .filo { stroke: var(--viola); stroke-width: 4; stroke-linecap: round; }
+.esagono .scia { stroke: var(--viola); stroke-opacity: 0.6; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 10; display: none; }
+.esagono .scia.visibile { display: inline; }
+.esagono .nodo { fill: var(--sfondo); stroke: var(--viola); stroke-width: 3; stroke-opacity: 0.7; }
+.esagono .nodo.acceso { fill: var(--viola); stroke-opacity: 1; }
+.stato-coordinate { min-height: 1.6em; margin: 16px 0 4px; font-weight: 700; }
+.coordinate .pulsanti { justify-content: center; }
+.coordinate.sbagliate .esagoni { animation: scossa 0.45s ease; }
+.coordinate.sbagliate .banda, .coordinate.sbagliate .filo, .coordinate.sbagliate .nodo.acceso { stroke: var(--rosso); }
+.coordinate.sbagliate .nodo.acceso { fill: var(--rosso); }
+.coordinate.sbagliate .stato-coordinate { color: var(--rosso); }
+.coordinate.giuste .banda, .coordinate.giuste .filo, .coordinate.giuste .nodo.acceso { stroke: var(--arancio); }
+.coordinate.giuste .nodo.acceso { fill: var(--arancio); }
+.coordinate.giuste .esagono { border-color: var(--arancio); box-shadow: 0 0 24px rgba(255, 157, 59, 0.35); }
+.coordinate.giuste .stato-coordinate { color: var(--arancio); }
+@keyframes scossa {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px); }
+  40% { transform: translateX(9px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coordinate.sbagliate .esagoni { animation: none; }
+  .coordinate { transition: none; }
+}

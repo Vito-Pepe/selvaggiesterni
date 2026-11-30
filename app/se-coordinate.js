@@ -1,0 +1,230 @@
+// Schermata d'ingresso: per entrare nella wiki si inseriscono le coordinate dell'Occhio
+// dell'universo, disegnandole con il dito sui vertici di tre esagoni (come lo sblocco a
+// sequenza dei telefoni). Ogni coordinata è un tratto solo: conta quali vertici sono collegati,
+// non da dove si parte.
+//
+// È un gioco, non una protezione: chi può aprire l'app è già nella tailnet (o ha ricevuto il
+// dispositivo condiviso). La soluzione non sta in chiaro nel codice, ma solo come impronta.
+(function () {
+  "use strict";
+  const { h, s } = window.SE;
+
+  // Vertici di un esagono con le punte a destra e a sinistra, in senso orario dall'alto a sinistra
+  const R = 100;
+  const H = (R * Math.sqrt(3)) / 2;
+  const VERTICI = [
+    [-R / 2, -H], // 0 alto-sinistra
+    [R / 2, -H], // 1 alto-destra
+    [R, 0], // 2 destra
+    [R / 2, H], // 3 basso-destra
+    [-R / 2, H], // 4 basso-sinistra
+    [-R, 0], // 5 sinistra
+  ];
+  // Quanto vicino a un vertice deve passare il dito (in unità dell'esagono, che ha raggio 100)
+  const PRESA = 40;
+  // Impronta (FNV-1a) delle tre coordinate giuste, scritte come lati ordinati: "1-5,4-5|..."
+  const IMPRONTA = "074370aa";
+  const CHIAVE = "se-coordinate-ok";
+
+  function impronta(testo) {
+    let x = 0x811c9dc5;
+    for (const c of testo) {
+      x ^= c.codePointAt(0);
+      x = Math.imul(x, 0x01000193) >>> 0;
+    }
+    return x.toString(16).padStart(8, "0");
+  }
+
+  // Lati di un tratto, senza verso e senza ripetizioni: "0-3,1-2"
+  function codice(lati) {
+    return [...new Set(lati.map(([a, b]) => (a < b ? `${a}-${b}` : `${b}-${a}`)))].sort().join(",");
+  }
+
+  function giaEntrato() {
+    try {
+      return sessionStorage.getItem(CHIAVE) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function ricorda() {
+    try {
+      sessionStorage.setItem(CHIAVE, "1");
+    } catch {
+      // senza memoria si richiedono alla prossima apertura
+    }
+  }
+
+  const punti = (lista) => lista.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  const esagonino = ([cx, cy], r) => punti([0, 1, 2, 3, 4, 5].map((i) => [cx + r * Math.cos((Math.PI / 3) * i), cy + r * Math.sin((Math.PI / 3) * i)]));
+
+  // Un esagono su cui si disegna una coordinata
+  function esagono(numero, alCambiare) {
+    let lati = [];
+    let percorso = null; // vertici toccati nel tratto in corso
+    let ultimo = null;
+
+    const linee = s("g", { class: "lati" });
+    const scia = s("line", { class: "scia", x1: 0, y1: 0, x2: 0, y2: 0 });
+    const nodi = VERTICI.map((v, i) => s("polygon", { class: "nodo", points: esagonino(v, 12), dataset: { i } }));
+    const svg = s(
+      "svg",
+      { class: "esagono", viewBox: "-125 -112 250 224", role: "img", "aria-label": `Coordinata ${numero}` },
+      s("polygon", { class: "guida", points: punti(VERTICI) }),
+      linee,
+      scia,
+      nodi,
+    );
+
+    const disegna = () => {
+      linee.replaceChildren(
+        ...lati.flatMap(([a, b]) => {
+          const [x1, y1] = VERTICI[a];
+          const [x2, y2] = VERTICI[b];
+          return [s("line", { class: "banda", x1, y1, x2, y2 }), s("line", { class: "filo", x1, y1, x2, y2 })];
+        }),
+      );
+      const usati = new Set([...lati.flat(), ...(percorso || [])]);
+      nodi.forEach((n, i) => n.classList.toggle("acceso", usati.has(i)));
+    };
+
+    const inSvg = (e) => {
+      const m = svg.getScreenCTM();
+      if (!m) return null;
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+      return [p.x, p.y];
+    };
+    const vicino = ([x, y]) => {
+      let migliore = null;
+      VERTICI.forEach(([vx, vy], i) => {
+        const d = Math.hypot(vx - x, vy - y);
+        if (d <= PRESA && (!migliore || d < migliore.d)) migliore = { i, d };
+      });
+      return migliore ? migliore.i : null;
+    };
+    const mostraScia = (p) => {
+      if (ultimo == null || !p) return scia.classList.remove("visibile");
+      const [x1, y1] = VERTICI[ultimo];
+      Object.entries({ x1, y1, x2: p[0], y2: p[1] }).forEach(([k, v]) => scia.setAttribute(k, v));
+      scia.classList.add("visibile");
+    };
+
+    svg.addEventListener("pointerdown", (e) => {
+      const p = inSvg(e);
+      const i = p && vicino(p);
+      if (i == null) return;
+      e.preventDefault();
+      svg.setPointerCapture?.(e.pointerId);
+      lati = [];
+      percorso = [i];
+      ultimo = i;
+      alCambiare("inizio");
+      disegna();
+      mostraScia(p);
+    });
+    svg.addEventListener("pointermove", (e) => {
+      if (percorso == null) return;
+      const p = inSvg(e);
+      if (!p) return;
+      const i = vicino(p);
+      if (i != null && i !== ultimo) {
+        const gia = lati.some(([a, b]) => (a === ultimo && b === i) || (a === i && b === ultimo));
+        if (!gia) lati.push([ultimo, i]);
+        percorso.push(i);
+        ultimo = i;
+        disegna();
+      }
+      mostraScia(p);
+    });
+    const fine = () => {
+      if (percorso == null) return;
+      percorso = null;
+      ultimo = null;
+      mostraScia(null);
+      disegna();
+      alCambiare("fine");
+    };
+    svg.addEventListener("pointerup", fine);
+    svg.addEventListener("pointercancel", fine);
+
+    return {
+      el: svg,
+      codice: () => codice(lati),
+      pieno: () => lati.length > 0,
+      svuota: () => {
+        lati = [];
+        percorso = null;
+        ultimo = null;
+        mostraScia(null);
+        disegna();
+      },
+    };
+  }
+
+  // Mostra la schermata e risolve quando le coordinate sono giuste (subito, se già inserite
+  // in questa apertura dell'app)
+  function chiedi() {
+    if (giaEntrato()) return Promise.resolve();
+    return new Promise((fatto) => {
+      const stato = h("p", { class: "stato-coordinate", role: "status", "aria-live": "polite" }, " ");
+      let bloccato = false;
+      const esagoni = [1, 2, 3].map((n) =>
+        esagono(n, (evento) => {
+          if (bloccato) return;
+          schermo.classList.remove("sbagliate");
+          if (evento === "inizio") return stato.replaceChildren(" ");
+          if (esagoni.every((x) => x.pieno())) controlla();
+        }),
+      );
+      const svuota = () => {
+        esagoni.forEach((x) => x.svuota());
+        schermo.classList.remove("sbagliate");
+        stato.replaceChildren(" ");
+      };
+      const controlla = () => {
+        const tutte = esagoni.map((x) => x.codice()).join("|");
+        if (impronta(tutte) === IMPRONTA) {
+          bloccato = true;
+          schermo.classList.add("giuste");
+          stato.replaceChildren("Coordinate giuste. Buon viaggio!");
+          ricorda();
+          setTimeout(() => {
+            schermo.classList.add("via");
+            setTimeout(() => {
+              schermo.remove();
+              document.body.classList.remove("bloccato");
+              fatto();
+            }, 450);
+          }, 900);
+        } else {
+          schermo.classList.add("sbagliate");
+          stato.replaceChildren("Coordinate sbagliate: riprova.");
+          bloccato = true;
+          setTimeout(() => {
+            bloccato = false;
+            svuota();
+            stato.replaceChildren("Coordinate sbagliate: riprova.");
+          }, 1100);
+        }
+      };
+      const schermo = h(
+        "div",
+        { class: "coordinate", role: "dialog", "aria-modal": "true", "aria-label": "Coordinate per entrare" },
+        h(
+          "div",
+          { class: "riquadro-coordinate" },
+          h("h1", null, "Coordinate"),
+          h("p", { class: "spiegazione" }, "Per entrare, inserisci le coordinate dell'Occhio dell'universo: in ogni esagono trascina il dito da un vertice all'altro, senza staccarlo."),
+          h("div", { class: "esagoni" }, esagoni.map((x) => x.el)),
+          stato,
+          h("div", { class: "pulsanti" }, h("button", { class: "pulsante secondario", type: "button", onclick: () => !bloccato && svuota() }, "Cancella")),
+        ),
+      );
+      document.body.classList.add("bloccato");
+      document.body.append(schermo);
+    });
+  }
+
+  window.SE.coordinate = { chiedi, impronta, codice };
+})();
