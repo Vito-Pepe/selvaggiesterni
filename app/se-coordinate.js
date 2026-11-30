@@ -70,7 +70,7 @@
     const nodi = VERTICI.map((v, i) => s("polygon", { class: "nodo", points: esagonino(v, 12), dataset: { i } }));
     const svg = s(
       "svg",
-      { class: "esagono", viewBox: "-125 -112 250 224", role: "img", "aria-label": `Coordinata ${numero}` },
+      { class: "esagono", viewBox: "-125 -112 250 224", role: "img", "aria-label": `Esagono ${numero}` },
       s("polygon", { class: "guida", points: punti(VERTICI) }),
       linee,
       scia,
@@ -162,32 +162,92 @@
     };
   }
 
+  // La leva per partire: un tondino di vetro viola da trascinare dal basso verso l'alto.
+  // Arrivato in cima chiama partenza(); lasciato prima, ricade giù.
+  function leva(partenza) {
+    const riempimento = h("span", { class: "riempimento-leva" });
+    const pomello = h("button", { class: "pomello", type: "button", "aria-label": "Parti" });
+    const binario = h("div", { class: "leva" }, h("span", { class: "freccia-leva", "aria-hidden": "true" }), riempimento, pomello);
+    let presa = null; // { id, y, corsa }
+    let ferma = false;
+
+    const metti = (salita, corsa) => {
+      pomello.style.transform = `translateY(${-salita}px)`;
+      riempimento.style.height = `${Math.round(salita + pomello.offsetHeight / 2 + 8)}px`;
+      binario.classList.toggle("in-cima", corsa > 0 && salita >= corsa);
+    };
+    const corsa = () => binario.clientHeight - pomello.offsetHeight - 16;
+    const giu = () => {
+      pomello.classList.remove("trascinato");
+      riempimento.classList.remove("trascinato");
+      metti(0, corsa());
+    };
+    const su = () => {
+      const c = corsa();
+      pomello.classList.remove("trascinato");
+      riempimento.classList.remove("trascinato");
+      metti(c, c);
+      partenza();
+    };
+
+    pomello.addEventListener("pointerdown", (e) => {
+      if (ferma) return;
+      e.preventDefault();
+      pomello.setPointerCapture?.(e.pointerId);
+      presa = { id: e.pointerId, y: e.clientY, corsa: corsa() };
+      pomello.classList.add("trascinato");
+      riempimento.classList.add("trascinato");
+    });
+    pomello.addEventListener("pointermove", (e) => {
+      if (!presa || e.pointerId !== presa.id) return;
+      const salita = Math.max(0, Math.min(presa.corsa, presa.y - e.clientY));
+      metti(salita, presa.corsa);
+    });
+    const lascia = (e) => {
+      if (!presa || e.pointerId !== presa.id) return;
+      const salita = Math.max(0, Math.min(presa.corsa, presa.y - e.clientY));
+      const arrivato = salita >= presa.corsa * 0.9;
+      presa = null;
+      if (arrivato) su();
+      else giu();
+    };
+    pomello.addEventListener("pointerup", lascia);
+    pomello.addEventListener("pointercancel", lascia);
+    // Da tastiera: freccia su, Invio o spazio
+    pomello.addEventListener("keydown", (e) => {
+      if (ferma || !["ArrowUp", "Enter", " "].includes(e.key)) return;
+      e.preventDefault();
+      su();
+    });
+    pomello.addEventListener("click", (e) => e.preventDefault());
+
+    return {
+      el: binario,
+      giu,
+      blocca: (si) => {
+        ferma = si;
+      },
+    };
+  }
+
   // Mostra la schermata e risolve quando le coordinate sono giuste (subito, se già inserite
-  // in questa apertura dell'app)
+  // in questa apertura dell'app). Nessuna scritta: chi non le conosce deve indovinare.
   function chiedi() {
     if (giaEntrato()) return Promise.resolve();
     return new Promise((fatto) => {
-      const stato = h("p", { class: "stato-coordinate", role: "status", "aria-live": "polite" }, " ");
       let bloccato = false;
       const esagoni = [1, 2, 3].map((n) =>
-        esagono(n, (evento) => {
-          if (bloccato) return;
-          schermo.classList.remove("sbagliate");
-          if (evento === "inizio") return stato.replaceChildren(" ");
-          if (esagoni.every((x) => x.pieno())) controlla();
+        esagono(n, () => {
+          if (!bloccato) schermo.classList.remove("sbagliate");
         }),
       );
-      const svuota = () => {
-        esagoni.forEach((x) => x.svuota());
-        schermo.classList.remove("sbagliate");
-        stato.replaceChildren(" ");
-      };
-      const controlla = () => {
+      const parti = () => {
+        if (bloccato) return;
+        bloccato = true;
+        comando.blocca(true);
         const tutte = esagoni.map((x) => x.codice()).join("|");
         if (impronta(tutte) === IMPRONTA) {
-          bloccato = true;
           schermo.classList.add("giuste");
-          stato.replaceChildren("Coordinate giuste. Buon viaggio!");
           ricorda();
           setTimeout(() => {
             schermo.classList.add("via");
@@ -196,33 +256,27 @@
               document.body.classList.remove("bloccato");
               fatto();
             }, 450);
-          }, 900);
+          }, 1000);
         } else {
           schermo.classList.add("sbagliate");
-          stato.replaceChildren("Coordinate sbagliate: riprova.");
-          bloccato = true;
           setTimeout(() => {
+            esagoni.forEach((x) => x.svuota());
+            schermo.classList.remove("sbagliate");
+            comando.giu();
+            comando.blocca(false);
             bloccato = false;
-            svuota();
-            stato.replaceChildren("Coordinate sbagliate: riprova.");
           }, 1100);
         }
       };
+      const comando = leva(parti);
       const schermo = h(
         "div",
-        { class: "coordinate", role: "dialog", "aria-modal": "true", "aria-label": "Coordinate per entrare" },
-        h(
-          "div",
-          { class: "riquadro-coordinate" },
-          h("h1", null, "Coordinate"),
-          h("p", { class: "spiegazione" }, "Per entrare, inserisci le coordinate dell'Occhio dell'universo: in ogni esagono trascina il dito da un vertice all'altro, senza staccarlo."),
-          h("div", { class: "esagoni" }, esagoni.map((x) => x.el)),
-          stato,
-          h("div", { class: "pulsanti" }, h("button", { class: "pulsante secondario", type: "button", onclick: () => !bloccato && svuota() }, "Cancella")),
-        ),
+        { class: "coordinate", role: "dialog", "aria-modal": "true", "aria-label": "Selvaggi Esterni" },
+        h("div", { class: "riquadro-coordinate" }, h("div", { class: "esagoni" }, esagoni.map((x) => x.el)), comando.el),
       );
       document.body.classList.add("bloccato");
       document.body.append(schermo);
+      comando.giu();
     });
   }
 
