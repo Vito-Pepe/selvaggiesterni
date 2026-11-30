@@ -3,8 +3,13 @@
 // sequenza dei telefoni). Ogni coordinata è un tratto solo: conta quali vertici sono collegati,
 // non da dove si parte.
 //
+// Per scelta dell'utente non c'è nessuna scritta né nessun segno di giusto o sbagliato: tre
+// esagoni e una leva di vetro da portare in cima. Si chiedono a ogni apertura dell'app
+// (sessionStorage): ricaricando la pagina nella stessa apertura non si richiedono.
+//
 // È un gioco, non una protezione: chi può aprire l'app è già nella tailnet (o ha ricevuto il
-// dispositivo condiviso). La soluzione non sta in chiaro nel codice, ma solo come impronta.
+// dispositivo condiviso). Nell'app la soluzione non sta in chiaro, ma solo come impronta (in
+// chiaro c'è solo in test/coordinate.test.js, che controlla l'impronta).
 (function () {
   "use strict";
   const { h, s } = window.SE;
@@ -22,7 +27,7 @@
   ];
   // Quanto vicino a un vertice deve passare il dito (in unità dell'esagono, che ha raggio 100)
   const PRESA = 40;
-  // Impronta (FNV-1a) delle tre coordinate giuste, scritte come lati ordinati: "1-5,4-5|..."
+  // Impronta (FNV-1a) delle tre coordinate giuste, scritte come lati ordinati ("0-3,1-2|...")
   const IMPRONTA = "074370aa";
   const CHIAVE = "se-coordinate-ok";
 
@@ -246,7 +251,7 @@
         bloccato = true;
         comando.blocca(true);
         const tutte = esagoni.map((x) => x.codice()).join("|");
-        if (impronta(tutte) === IMPRONTA) {
+        if (giuste(tutte)) {
           ricorda();
           setTimeout(() => {
             schermo.classList.add("via");
@@ -276,5 +281,8 @@
     });
   }
 
-  window.SE.coordinate = { chiedi, impronta, codice };
+  // Vale per le prove: le tre coordinate (codici dei lati, separati da "|") sono quelle giuste?
+  const giuste = (tutte) => impronta(tutte) === IMPRONTA;
+
+  window.SE.coordinate = { chiedi, impronta, codice, giuste };
 })();
