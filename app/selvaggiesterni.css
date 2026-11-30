@@ -2,6 +2,11 @@
    viola dei testi nomai. Tutti i colori stanno qui in :root. */
 :root {
   color-scheme: dark;
+  /* Spazio in più sopra la barra in alto, solo quando c'è la barra di stato sopra la pagina (app
+     aperta dalla schermata Home dell'iPhone): lì iOS sfuma quello che sta vicino alla Dynamic
+     Island, e la scritta finiva sfocata. Senza barra di stato (browser, PC) vale 0. */
+  --sopra-sfumatura: min(env(safe-area-inset-top, 0px), 28px);
+  --testata-sopra: max(10px, calc(env(safe-area-inset-top, 0px) + var(--sopra-sfumatura)));
   --notte: #0b1020;
   --sfondo: #0b1020;
   --pannello: #121a30;
@@ -43,7 +48,7 @@ h1, h2, h3, h4, h5 { line-height: 1.25; }
 .testata {
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; gap: 12px;
-  padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top));
+  padding: 10px 16px; padding-top: var(--testata-sopra);
   background: rgba(11, 16, 32, 0.92); border-bottom: 1px solid var(--bordo);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
@@ -196,7 +201,7 @@ details summary { cursor: pointer; }
 .testo-wiki h4 { font-size: 1rem; margin: 18px 0 8px; color: var(--viola); }
 .testo-wiki h5 { font-size: 0.95rem; margin: 14px 0 6px; color: var(--tenue); }
 /* Le ancore non finiscono sotto la barra in alto */
-[id^="a-"] { scroll-margin-top: 76px; }
+[id^="a-"] { scroll-margin-top: calc(66px + var(--testata-sopra)); }
 .evidenziato { background: var(--evidenzia); border-radius: 4px; transition: background 0.4s; }
 .rientro, .voce { --l: 0; margin-left: calc(min(var(--l), 12) * 14px); }
 @media (max-width: 480px) {
