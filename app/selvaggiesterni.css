@@ -29,11 +29,11 @@
   --vetro-riflesso: rgba(255, 255, 255, 0.85);
   --vetro-ombra: rgba(0, 0, 0, 0.35);
   --viola-vetro: rgba(169, 139, 255, 0.55);
-  --viola-alone: rgba(169, 139, 255, 0.45);
-  --viola-profondo: #5b3fc4;
-  --viola-notte: rgba(40, 20, 110, 0.55);
-  --arancio-alone: rgba(255, 157, 59, 0.5);
-  --rosso-alone: rgba(255, 107, 107, 0.45);
+  --vetro-viola-centro: rgba(169, 139, 255, 0.10);
+  --vetro-viola-bordo-dentro: rgba(169, 139, 255, 0.28);
+  --vetro-viola-orlo: rgba(190, 170, 255, 0.55);
+  --vetro-viola-bordo: rgba(215, 200, 255, 0.6);
+  --vetro-viola-ombra: rgba(110, 80, 230, 0.35);
   --raggio: 8px;
   --barra-sotto: env(safe-area-inset-bottom, 0px);
 }
@@ -325,11 +325,6 @@ body.bloccato { overflow: hidden; }
   box-shadow: inset 0 1px 0 var(--vetro-bordo), inset 0 -14px 28px rgba(169, 139, 255, 0.12), 0 12px 32px var(--vetro-ombra);
   backdrop-filter: blur(18px) saturate(170%); -webkit-backdrop-filter: blur(18px) saturate(170%);
 }
-.freccia-leva {
-  position: absolute; left: 50%; top: 18px; width: 14px; height: 14px; margin-left: -7px;
-  border-left: 2px solid var(--viola); border-top: 2px solid var(--viola); transform: rotate(45deg);
-  opacity: 0.35; animation: invito 2.4s ease-in-out infinite;
-}
 .riempimento-leva {
   position: absolute; left: 7px; right: 7px; bottom: 7px; height: 0; border-radius: 999px;
   background: linear-gradient(0deg, var(--viola-vetro), rgba(169, 139, 255, 0.08));
@@ -337,45 +332,24 @@ body.bloccato { overflow: hidden; }
 }
 .pomello {
   position: absolute; left: 50%; bottom: 8px; width: 56px; height: 56px; margin-left: -28px; padding: 0;
-  border-radius: 50%; border: 1px solid var(--vetro-bordo); cursor: grab; touch-action: none;
+  border-radius: 50%; cursor: grab; touch-action: none;
+  /* Vetro viola trasparente: si vede attraverso, con i riflessi della luce sul bordo e in alto */
+  border: 1px solid var(--vetro-viola-bordo);
   background:
-    radial-gradient(circle at 34% 26%, var(--vetro-riflesso), rgba(255, 255, 255, 0.18) 24%, transparent 42%),
-    radial-gradient(circle at 50% 75%, rgba(255, 255, 255, 0.22), transparent 55%),
-    radial-gradient(circle at 50% 55%, var(--viola), var(--viola-profondo));
-  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), inset 0 -8px 14px var(--viola-notte), 0 8px 20px var(--viola-alone), 0 0 0 7px rgba(169, 139, 255, 0.10);
-  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15), box-shadow 0.3s ease;
+    radial-gradient(ellipse 46% 30% at 38% 22%, var(--vetro-riflesso), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(circle at 70% 82%, var(--vetro-chiaro), transparent 40%),
+    radial-gradient(circle at 50% 50%, var(--vetro-viola-centro), var(--vetro-viola-bordo-dentro) 72%, var(--vetro-viola-orlo));
+  box-shadow:
+    inset 0 1px 1px var(--vetro-riflesso),
+    inset 0 -5px 10px var(--vetro-viola-ombra),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 6px 18px var(--vetro-ombra);
+  backdrop-filter: blur(3px) saturate(180%) brightness(1.15); -webkit-backdrop-filter: blur(3px) saturate(180%) brightness(1.15);
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
 .pomello:focus-visible { outline: 2px solid var(--viola); outline-offset: 4px; }
 .pomello.trascinato, .riempimento-leva.trascinato { transition: none; }
-.pomello.trascinato { cursor: grabbing; box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), inset 0 -8px 14px var(--viola-notte), 0 10px 28px var(--viola-alone), 0 0 0 10px rgba(169, 139, 255, 0.16); }
-.leva.in-cima .freccia-leva { opacity: 0; }
-@keyframes invito {
-  0%, 100% { transform: translateY(6px) rotate(45deg); opacity: 0.15; }
-  50% { transform: translateY(-2px) rotate(45deg); opacity: 0.45; }
-}
-.coordinate.sbagliate .esagoni { animation: scossa 0.45s ease; }
-.coordinate.sbagliate .banda, .coordinate.sbagliate .filo, .coordinate.sbagliate .nodo.acceso { stroke: var(--rosso); }
-.coordinate.sbagliate .nodo.acceso { fill: var(--rosso); }
-.coordinate.sbagliate .pomello { background:
-    radial-gradient(circle at 34% 26%, var(--vetro-riflesso), rgba(255, 255, 255, 0.18) 24%, transparent 42%),
-    radial-gradient(circle at 50% 55%, var(--rosso), #a8323a); }
-.coordinate.giuste .banda, .coordinate.giuste .filo, .coordinate.giuste .nodo.acceso { stroke: var(--arancio); }
-.coordinate.giuste .nodo.acceso { fill: var(--arancio); }
-.coordinate.giuste .esagono { border-color: var(--arancio); box-shadow: inset 0 0 26px rgba(255, 157, 59, 0.28); }
-.coordinate.giuste .pomello { background:
-    radial-gradient(circle at 34% 26%, var(--vetro-riflesso), rgba(255, 255, 255, 0.18) 24%, transparent 42%),
-    radial-gradient(circle at 50% 55%, var(--arancio), var(--arancio-scuro));
-  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 0 32px var(--arancio-alone); }
-.coordinate.sbagliate .riempimento-leva { background: linear-gradient(0deg, var(--rosso-alone), rgba(255, 107, 107, 0.08)); }
-.coordinate.giuste .riempimento-leva { background: linear-gradient(0deg, var(--arancio-alone), rgba(255, 157, 59, 0.08)); }
-@keyframes scossa {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-10px); }
-  40% { transform: translateX(9px); }
-  60% { transform: translateX(-6px); }
-  80% { transform: translateX(4px); }
-}
+.pomello.trascinato { cursor: grabbing; }
 @media (prefers-reduced-motion: reduce) {
-  .coordinate.sbagliate .esagoni, .freccia-leva { animation: none; }
   .coordinate { transition: none; }
 }

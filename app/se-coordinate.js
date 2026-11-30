@@ -167,26 +167,26 @@
   function leva(partenza) {
     const riempimento = h("span", { class: "riempimento-leva" });
     const pomello = h("button", { class: "pomello", type: "button", "aria-label": "Parti" });
-    const binario = h("div", { class: "leva" }, h("span", { class: "freccia-leva", "aria-hidden": "true" }), riempimento, pomello);
+    const binario = h("div", { class: "leva" }, riempimento, pomello);
     let presa = null; // { id, y, corsa }
     let ferma = false;
 
-    const metti = (salita, corsa) => {
+    const metti = (salita) => {
       pomello.style.transform = `translateY(${-salita}px)`;
-      riempimento.style.height = `${Math.round(salita + pomello.offsetHeight / 2 + 8)}px`;
-      binario.classList.toggle("in-cima", corsa > 0 && salita >= corsa);
+      // Giù del tutto, niente riempimento: il tondino resta solo vetro
+      riempimento.style.height = salita > 2 ? `${Math.round(salita + pomello.offsetHeight / 2 + 8)}px` : "0";
     };
     const corsa = () => binario.clientHeight - pomello.offsetHeight - 16;
     const giu = () => {
       pomello.classList.remove("trascinato");
       riempimento.classList.remove("trascinato");
-      metti(0, corsa());
+      metti(0);
     };
     const su = () => {
       const c = corsa();
       pomello.classList.remove("trascinato");
       riempimento.classList.remove("trascinato");
-      metti(c, c);
+      metti(c);
       partenza();
     };
 
@@ -201,7 +201,7 @@
     pomello.addEventListener("pointermove", (e) => {
       if (!presa || e.pointerId !== presa.id) return;
       const salita = Math.max(0, Math.min(presa.corsa, presa.y - e.clientY));
-      metti(salita, presa.corsa);
+      metti(salita);
     });
     const lascia = (e) => {
       if (!presa || e.pointerId !== presa.id) return;
@@ -231,15 +231,15 @@
   }
 
   // Mostra la schermata e risolve quando le coordinate sono giuste (subito, se già inserite
-  // in questa apertura dell'app). Nessuna scritta: chi non le conosce deve indovinare.
+  // in questa apertura dell'app). Nessuna scritta e nessun segno di giusto o sbagliato: con le
+  // coordinate giuste si entra, con quelle sbagliate la leva ricade e basta (i tratti restano,
+  // ogni esagono si ridisegna da capo toccandolo). Chi non le conosce deve indovinare.
   function chiedi() {
     if (giaEntrato()) return Promise.resolve();
     return new Promise((fatto) => {
       let bloccato = false;
       const esagoni = [1, 2, 3].map((n) =>
-        esagono(n, () => {
-          if (!bloccato) schermo.classList.remove("sbagliate");
-        }),
+        esagono(n, () => {}),
       );
       const parti = () => {
         if (bloccato) return;
@@ -247,7 +247,6 @@
         comando.blocca(true);
         const tutte = esagoni.map((x) => x.codice()).join("|");
         if (impronta(tutte) === IMPRONTA) {
-          schermo.classList.add("giuste");
           ricorda();
           setTimeout(() => {
             schermo.classList.add("via");
@@ -256,16 +255,13 @@
               document.body.classList.remove("bloccato");
               fatto();
             }, 450);
-          }, 1000);
+          }, 600);
         } else {
-          schermo.classList.add("sbagliate");
           setTimeout(() => {
-            esagoni.forEach((x) => x.svuota());
-            schermo.classList.remove("sbagliate");
             comando.giu();
             comando.blocca(false);
             bloccato = false;
-          }, 1100);
+          }, 600);
         }
       };
       const comando = leva(parti);
