@@ -22,6 +22,18 @@
   --rosso: #ff6b6b;
   --inchiostro: #10131c;
   --evidenzia: rgba(255, 157, 59, 0.18);
+  /* Vetro della leva d'ingresso (stile "liquid glass") */
+  --vetro: rgba(255, 255, 255, 0.08);
+  --vetro-chiaro: rgba(255, 255, 255, 0.16);
+  --vetro-bordo: rgba(255, 255, 255, 0.22);
+  --vetro-riflesso: rgba(255, 255, 255, 0.85);
+  --vetro-ombra: rgba(0, 0, 0, 0.35);
+  --viola-vetro: rgba(169, 139, 255, 0.55);
+  --vetro-viola-centro: rgba(169, 139, 255, 0.10);
+  --vetro-viola-bordo-dentro: rgba(169, 139, 255, 0.28);
+  --vetro-viola-orlo: rgba(190, 170, 255, 0.55);
+  --vetro-viola-bordo: rgba(215, 200, 255, 0.6);
+  --vetro-viola-ombra: rgba(110, 80, 230, 0.35);
   --raggio: 8px;
   --barra-sotto: env(safe-area-inset-bottom, 0px);
 }
@@ -283,3 +295,61 @@ details summary { cursor: pointer; }
 .messaggi { position: fixed; left: 50%; bottom: calc(16px + var(--barra-sotto)); transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: 8px; width: min(92vw, 420px); }
 .messaggio { background: var(--pannello2); border: 1px solid var(--bordo-forte); border-radius: var(--raggio); padding: 10px 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
 .messaggio.errore { border-color: var(--rosso); color: var(--testo); }
+
+/* --- Coordinate per entrare (app/se-coordinate.js) --- */
+body.bloccato { overflow: hidden; }
+.coordinate {
+  position: fixed; inset: 0; z-index: 100; overflow-y: auto;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(24px, env(safe-area-inset-top, 0px)) 16px max(24px, env(safe-area-inset-bottom, 0px));
+  background: var(--sfondo) radial-gradient(900px 500px at 50% 0%, rgba(169, 139, 255, 0.16), transparent 70%) no-repeat;
+  transition: opacity 0.45s ease;
+}
+.coordinate.via { opacity: 0; }
+.riquadro-coordinate { width: 100%; max-width: 760px; display: flex; flex-direction: column; align-items: center; gap: 40px; }
+.esagoni { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.esagono { width: 100%; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; background: var(--pannello); border: 1px solid var(--bordo); border-radius: 14px; }
+.esagono .guida { fill: none; stroke: var(--bordo-forte); stroke-width: 2; stroke-dasharray: 6 8; }
+.esagono .banda { stroke: var(--viola); stroke-opacity: 0.35; stroke-width: 20; stroke-linecap: round; }
+.esagono .filo { stroke: var(--viola); stroke-width: 4; stroke-linecap: round; }
+.esagono .scia { stroke: var(--viola); stroke-opacity: 0.6; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 10; display: none; }
+.esagono .scia.visibile { display: inline; }
+.esagono .nodo { fill: var(--sfondo); stroke: var(--viola); stroke-width: 3; stroke-opacity: 0.7; }
+.esagono .nodo.acceso { fill: var(--viola); stroke-opacity: 1; }
+
+/* La leva: un binario di vetro e un tondino viola da portare in cima */
+.leva {
+  position: relative; width: 72px; height: 210px; border-radius: 999px; touch-action: none;
+  background: linear-gradient(180deg, var(--vetro-chiaro), var(--vetro));
+  border: 1px solid var(--vetro-bordo);
+  box-shadow: inset 0 1px 0 var(--vetro-bordo), inset 0 -14px 28px rgba(169, 139, 255, 0.12), 0 12px 32px var(--vetro-ombra);
+  backdrop-filter: blur(18px) saturate(170%); -webkit-backdrop-filter: blur(18px) saturate(170%);
+}
+.riempimento-leva {
+  position: absolute; left: 7px; right: 7px; bottom: 7px; height: 0; border-radius: 999px;
+  background: linear-gradient(0deg, var(--viola-vetro), rgba(169, 139, 255, 0.08));
+  transition: height 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+.pomello {
+  position: absolute; left: 50%; bottom: 8px; width: 56px; height: 56px; margin-left: -28px; padding: 0;
+  border-radius: 50%; cursor: grab; touch-action: none;
+  /* Vetro viola trasparente: si vede attraverso, con i riflessi della luce sul bordo e in alto */
+  border: 1px solid var(--vetro-viola-bordo);
+  background:
+    radial-gradient(ellipse 46% 30% at 38% 22%, var(--vetro-riflesso), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(circle at 70% 82%, var(--vetro-chiaro), transparent 40%),
+    radial-gradient(circle at 50% 50%, var(--vetro-viola-centro), var(--vetro-viola-bordo-dentro) 72%, var(--vetro-viola-orlo));
+  box-shadow:
+    inset 0 1px 1px var(--vetro-riflesso),
+    inset 0 -5px 10px var(--vetro-viola-ombra),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 6px 18px var(--vetro-ombra);
+  backdrop-filter: blur(3px) saturate(180%) brightness(1.15); -webkit-backdrop-filter: blur(3px) saturate(180%) brightness(1.15);
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+.pomello:focus-visible { outline: 2px solid var(--viola); outline-offset: 4px; }
+.pomello.trascinato, .riempimento-leva.trascinato { transition: none; }
+.pomello.trascinato { cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) {
+  .coordinate { transition: none; }
+}
