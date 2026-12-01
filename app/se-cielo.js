@@ -174,5 +174,5 @@
     sistema(c, w * 0.76, h * 0.86, a);
   }
 
-  window.SE.cielo = { disegna };
+  window.SE.cielo = { disegna, casuale };
 })();

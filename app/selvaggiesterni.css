@@ -35,6 +35,17 @@
   --vetro-viola-bordo: rgba(215, 200, 255, 0.6);
   --vetro-viola-ombra: rgba(110, 80, 230, 0.35);
   --pannello-vetro: rgba(18, 26, 48, 0.72);
+  /* La console nomai dell'ingresso: pietra, bronzo dei vertici, metallo del piedistallo e luce */
+  --pietra-chiara: #9a8f82;
+  --pietra: #786e63;
+  --pietra-scura: #4f4840;
+  --solco: #1d1916;
+  --bronzo: #3a2d24;
+  --bronzo-chiaro: #6e5747;
+  --metallo: #34403f;
+  --metallo-chiaro: #73817f;
+  --luce-nomai: #8a84ff;
+  --luce-nomai-centro: #f2f1ff;
   /* Il bianco dopo il buco nero */
   --bianco: #ffffff;
   --raggio: 8px;
@@ -310,16 +321,15 @@ body.bloccato { overflow: hidden; }
 }
 .coordinate.via { opacity: 0; }
 .cielo-stellato { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.riquadro-coordinate { position: relative; width: 100%; max-width: 760px; display: flex; flex-direction: column; align-items: center; gap: 40px; }
-.esagoni { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.esagono { width: 100%; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; background: var(--pannello-vetro); border: 1px solid var(--bordo); border-radius: 14px; }
-.esagono .guida { fill: none; stroke: var(--bordo-forte); stroke-width: 2; stroke-dasharray: 6 8; }
-.esagono .banda { stroke: var(--viola); stroke-opacity: 0.35; stroke-width: 20; stroke-linecap: round; }
-.esagono .filo { stroke: var(--viola); stroke-width: 4; stroke-linecap: round; }
-.esagono .scia { stroke: var(--viola); stroke-opacity: 0.6; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 10; display: none; }
-.esagono .scia.visibile { display: inline; }
-.esagono .nodo { fill: var(--sfondo); stroke: var(--viola); stroke-width: 3; stroke-opacity: 0.7; }
-.esagono .nodo.acceso { fill: var(--viola); stroke-opacity: 1; }
+.riquadro-coordinate { position: relative; width: 100%; max-width: 760px; display: flex; flex-direction: column; align-items: center; gap: 28px; }
+/* La console: un prisma di pietra a tre facce (3D con i CSS) su un piedistallo; misure da se-coordinate.js */
+.console { position: relative; flex: none; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.piedistallo { position: absolute; left: 0; display: block; }
+.prisma { position: absolute; transform-style: preserve-3d; transform-origin: 50% 50% 0; }
+.faccia { position: absolute; left: 0; top: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.lastra { display: block; width: 100%; height: 100%; }
+.ombra-faccia { position: absolute; inset: 0; background: var(--solco); opacity: 0; pointer-events: none; }
+.cima-prisma { position: absolute; left: 0; top: 0; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 
 /* La leva: un binario di vetro e un tondino viola da portare in cima */
 .leva {
