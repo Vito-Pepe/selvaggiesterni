@@ -1,4 +1,4 @@
-// Il cielo stellato dietro gli esagoni: stelle di tanti colori e grandezze, la Via Lattea, nebulose,
+// Il cielo stellato dietro la console delle coordinate: stelle di tanti colori e grandezze, la Via Lattea, nebulose,
 // galassie lontane, un pianeta e un piccolo sistema solare. Disegnato una volta su una
 // tela (sempre uguale: i numeri a caso partono dallo stesso seme), che serve anche al buco nero
 // come sfondo da piegare.
@@ -174,5 +174,5 @@
     sistema(c, w * 0.76, h * 0.86, a);
   }
 
-  window.SE.cielo = { disegna };
+  window.SE.cielo = { disegna, casuale };
 })();

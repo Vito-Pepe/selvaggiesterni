@@ -43,3 +43,12 @@ test("un lato ripetuto o percorso al contrario conta una volta", () => {
   const c = carica();
   assert.equal(c.codice([[1, 5], [5, 1], [5, 4]]), "1-5,4-5");
 });
+
+test("il prisma mostra le tre facce in giro, avanti e indietro", () => {
+  const c = carica();
+  assert.deepEqual([0, 1, 2, 3, 4].map(c.davanti), [0, 1, 2, 0, 1]);
+  assert.deepEqual([-1, -2, -3].map(c.davanti), [2, 1, 0]);
+  assert.equal(c.ombra(0), 0, "la faccia davanti è in piena luce");
+  assert.ok(c.ombra(60) > 0.3 && c.ombra(60) < 0.5, "a metà giro le due facce sono in penombra");
+  assert.equal(c.ombra(-60), c.ombra(60));
+});

@@ -9,7 +9,7 @@ La **wiki di Outer Wilds** sul Raspberry Pi: una copia privata della [Outer Wild
 
 ## Cosa fa
 
-- **Ingresso**: prima della wiki ci sono solo un cielo stellato, tre esagoni e una leva di vetro viola. Si entra disegnando con il dito, un tratto per esagono, le coordinate dell'Occhio dell'universo, e portando il tondino della leva in cima. Nessuna scritta e nessun segno di giusto o sbagliato: chi non le conosce deve indovinare (con quelle sbagliate la leva ricade e basta). Con quelle giuste, al centro dell'esagono di mezzo si apre un buco nero che piega la luce della schermata attorno a sé (lente gravitazionale), la telecamera ci entra, tutto diventa bianco e dal bianco, in un secondo e mezzo, compare la wiki. Si chiedono a ogni apertura dell'app; ricaricando la pagina non si richiedono. È un gioco, non una protezione: la wiki resta raggiungibile solo dalla tailnet o dal dispositivo condiviso.
+- **Ingresso**: prima della wiki ci sono solo un cielo stellato, una console di pietra come quella della Vessel nel gioco e una leva di vetro viola. La console è un prisma a tre facce su un piedistallo, con un esagono incassato su ogni faccia. Si entra disegnando con il dito, un tratto per faccia, le coordinate dell'Occhio dell'universo, e portando il tondino della leva in cima. Finito un simbolo il prisma gira e mostra la faccia dopo; dopo la terza torna alla prima, e trascinando il dito sulla pietra (fuori dai vertici) gira a mano. Nessuna scritta e nessun segno di giusto o sbagliato: chi non le conosce deve indovinare (con quelle sbagliate la leva ricade e basta). Con quelle giuste, al centro dell'esagono davanti si apre un buco nero che piega la luce della schermata attorno a sé (lente gravitazionale), la telecamera ci entra, tutto diventa bianco e dal bianco, in un secondo e mezzo, compare la wiki. Si chiedono a ogni apertura dell'app; ricaricando la pagina non si richiedono. È un gioco, non una protezione: la wiki resta raggiungibile solo dalla tailnet o dal dispositivo condiviso.
 - **Inizio**: ricerca, le sezioni della pagina principale della wiki (corpi celesti, viaggiatori, per cominciare), le pagine modificate di recente sulla wiki, e i collegamenti a categorie, indice e una pagina a caso.
 - **Pagina**: tutto il testo della wiki, con:
   - la scheda (infobox) con le immagini, anche quelle a linguette;
@@ -112,4 +112,4 @@ DATA_DIR=dati-prova AGGIORNA_WIKI=0 node server/server.js   # http://localhost:3
 | `server/wiki/cerca.js` | ricerca |
 | `server/wiki/aggiornatore.js` | aggiornamento giornaliero |
 | `server/wiki/nomi.js` | identificativi e traduzioni |
-| `app/` | l'app (`se-base.js`, `se-pagina.js`, `se-viste.js`, `se-app.js`, `selvaggiesterni.css`) |
+| `app/` | l'app (`se-base.js`, `se-pagina.js`, `se-viste.js`, `se-app.js`, `selvaggiesterni.css`); l'ingresso: `se-coordinate.js` (console e leva), `se-cielo.js` (cielo stellato), `se-buconero.js` (buco nero) |

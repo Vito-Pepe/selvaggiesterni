@@ -1,5 +1,5 @@
 // Il passaggio nel buco nero, tra le coordinate giuste e la wiki. Sulla pagina si apre un buco
-// nero che piega la luce di quello che c'è dietro (il cielo stellato, gli esagoni, la leva), la
+// nero che piega la luce di quello che c'è dietro (il cielo stellato, la console, la leva), la
 // telecamera si avvicina e ci entra; tutto diventa bianco e dal bianco, in un secondo e mezzo,
 // compare la wiki.
 //
